@@ -2,9 +2,30 @@
 {
     using System;
     using System.Collections.Generic;
+#if NET10_0_OR_GREATER
+    using System.Diagnostics.CodeAnalysis;
+#endif
     using System.Reflection;
-    using System.Text;   
+    using System.Text;
+#if NET10_0_OR_GREATER
+    using NetArchTest.Rules;
+#endif
 
+#if NET10_0_OR_GREATER
+    // TypeParser uses unbounded reflection against Mono.Cecil internals
+    // (Mono.Cecil.TypeParser is private to the Cecil assembly). Under
+    // PublishAot/PublishTrimmed the IL2057/IL2080 warnings on these static
+    // field initializers are unavoidable. Suppress at the type level — every
+    // public entry point on the class is itself annotated with
+    // [RequiresUnreferencedCode] + [RequiresDynamicCode], so callers are
+    // correctly warned at use time.
+    [UnconditionalSuppressMessage("Trim analysis", "IL2057",
+        Justification = "Internal Mono.Cecil reflection; entry points are RequiresUnreferencedCode.")]
+    [UnconditionalSuppressMessage("Trim analysis", "IL2077",
+        Justification = "Internal Mono.Cecil reflection; entry points are RequiresUnreferencedCode.")]
+    [UnconditionalSuppressMessage("Trim analysis", "IL2080",
+        Justification = "Internal Mono.Cecil reflection; entry points are RequiresUnreferencedCode.")]
+#endif
     internal static class TypeParser
     {
         static readonly Type mono_TypeParserType = Type.GetType("Mono.Cecil.TypeParser, " + typeof(Mono.Cecil.TypeReference).Assembly);
@@ -16,6 +37,10 @@
         static readonly FieldInfo mono_specsField = mono_TypeType.GetField("specs", BindingFlags.Instance | BindingFlags.Public);
 
 
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         public static IEnumerable<string> Parse(string fullName, bool parseNames)
         {
             if (parseNames == false)
@@ -87,6 +112,10 @@
 
 
 
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         public static string ParseReflectionNameToRuntimeName(string fullName)
         {
             var monoTypeParser = Activator.CreateInstance(mono_TypeParserType, BindingFlags.Instance | BindingFlags.NonPublic, null, args: new object[] { fullName }, null);

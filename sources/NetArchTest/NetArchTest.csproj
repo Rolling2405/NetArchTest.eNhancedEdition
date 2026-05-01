@@ -29,6 +29,15 @@
     </None>
   </ItemGroup>
 
+  <!-- We deliberately do NOT set <IsTrimmable> or <IsAotCompatible>. The
+       library's Tier 2 (dependency search) and Tier 4 (ReflectionType)
+       surfaces use unbounded reflection internally and are correctly
+       annotated with [RequiresUnreferencedCode]/[RequiresDynamicCode].
+       Tier 1 (type loading + name/namespace/structural predicates) IS
+       AOT-safe in practice — verified by the AOT smoke test in
+       tests/NetArchTest.AotSmoke under `PublishAot=true /warnaserror`.
+       Setting IsTrimmable on the library would over-promise on Tier 3/4. -->
+
   <ItemGroup>
     <PackageReference Include="Mono.Cecil" Version="0.11.6" />
   </ItemGroup>

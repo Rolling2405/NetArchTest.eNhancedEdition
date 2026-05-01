@@ -2,13 +2,21 @@
 using System.Linq;
 using NetArchTest.Assemblies;
 using NetArchTest.Dependencies;
+using NetArchTest.Rules;
 using NetArchTest.RuleEngine;
+#if NET10_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace NetArchTest.Functions
 {
     internal static partial class FunctionDelegates
     {
         /// <summary> Function for finding types that have a dependency on any of the supplied types. </summary>
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         internal static IEnumerable<TypeSpec> HaveDependencyOnAny(FunctionSequenceExecutionContext context, IEnumerable<TypeSpec> input, IEnumerable<string> dependencies, bool condition)
         {
             // Get the types that contain the dependencies
@@ -18,6 +26,10 @@ namespace NetArchTest.Functions
         }
 
         /// <summary> Function for finding types that have a dependency on all of the supplied types. </summary>
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         internal static IEnumerable<TypeSpec> HaveDependencyOnAll(FunctionSequenceExecutionContext context, IEnumerable<TypeSpec> input, IEnumerable<string> dependencies, bool condition)
         {
             // Get the types that contain the dependencies
@@ -28,6 +40,10 @@ namespace NetArchTest.Functions
         }
 
         /// <summary> Function for finding types that have a dependency on type other than one of the supplied types.</summary>
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         internal static IEnumerable<TypeSpec> OnlyHaveDependenciesOnAnyOrNone(FunctionSequenceExecutionContext context, IEnumerable<TypeSpec> input, IEnumerable<string> dependencies, bool condition)
         {
             var search = new DependencySearch(context.IsFailPathRun, context.UserOptions.SerachForDependencyInFieldConstant, context.DependencyFilter);
@@ -38,6 +54,10 @@ namespace NetArchTest.Functions
 
 
 
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         internal static IEnumerable<TypeSpec> AreUsedByAny(FunctionSequenceExecutionContext context, IEnumerable<TypeSpec> input, IEnumerable<string> dependencies, bool condition)
         {
             var search = new DependencySearch(context.IsFailPathRun, context.UserOptions.SerachForDependencyInFieldConstant, context.DependencyFilter);

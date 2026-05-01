@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NetArchTest.AotSmoke</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsPublishable>true</IsPublishable>
+
+    <!-- AOT/trim analysis flags. The CI job runs `dotnet publish -p:PublishAot=true`
+         with /warnaserror, so any IL2xxx / IL3xxx warning the analyzer raises on the
+         APIs Program.cs uses will fail the build. -->
+    <PublishAot>true</PublishAot>
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\sources\NetArchTest\NetArchTest.csproj" />
+    <ProjectReference Include="..\NetArchTest.AotSmoke.Fixture\NetArchTest.AotSmoke.Fixture.csproj">
+      <!-- Fixture is consumed at runtime via Types.FromPath, not as a code dep. -->
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <!-- Mono.Cecil 0.11.x is not trim-annotated upstream and emits IL2104
+       (aggregate "this assembly produced trim warnings") which we cannot fix
+       from this side. NetArchTest's Tier 2 (dependency-search) public surface
+       is annotated with [RequiresUnreferencedCode] / [RequiresDynamicCode] so
+       consumers still get the proper warnings if they call those methods.
+       The smoke test exercises Tier 1 only — these IL warnings are irrelevant
+       to the contract we're proving. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);IL2104</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Mono.Cecil" />
+  </ItemGroup>
+
+  <!-- Copy the fixture DLL next to the smoke exe so Types.FromPath can find it
+       in both `dotnet run` and NativeAOT publish output. -->
+  <Target Name="CopyFixtureToOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_FixtureDll Include="..\NetArchTest.AotSmoke.Fixture\bin\$(Configuration)\netstandard2.0\NetArchTest.AotSmoke.Fixture.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_FixtureDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('%(_FixtureDll.FullPath)')" />
+  </Target>
+
+  <Target Name="CopyFixtureToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_FixtureDllPub Include="..\NetArchTest.AotSmoke.Fixture\bin\$(Configuration)\netstandard2.0\NetArchTest.AotSmoke.Fixture.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_FixtureDllPub)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" Condition="Exists('%(_FixtureDllPub.FullPath)')" />
+  </Target>
+
+</Project>

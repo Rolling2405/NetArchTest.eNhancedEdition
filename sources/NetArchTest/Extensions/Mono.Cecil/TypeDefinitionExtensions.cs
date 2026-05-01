@@ -1,8 +1,14 @@
 ﻿using System;
 using System.CodeDom.Compiler;
 using System.Collections.Generic;
+#if NET10_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using System.Linq;
 using System.Runtime.CompilerServices;
+#if NET10_0_OR_GREATER
+using NetArchTest.Rules;
+#endif
 
 namespace Mono.Cecil
 {
@@ -58,6 +64,10 @@ namespace Mono.Cecil
         /// </summary>
         /// <param name="typeDefinition">The type definition to convert.</param>
         /// <returns>The equivalent <see cref="Type"/> object instance.</returns>
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         public static Type ToType(this TypeDefinition typeDefinition)
         {
             var fullName = typeDefinition.FullName.RuntimeNameToReflectionName();

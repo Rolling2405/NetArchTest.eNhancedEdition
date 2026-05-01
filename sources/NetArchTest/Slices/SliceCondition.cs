@@ -1,5 +1,9 @@
 ﻿using NetArchTest.Assemblies;
+using NetArchTest.Rules;
 using NetArchTest.Slices.Model;
+#if NET10_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 
 namespace NetArchTest.Slices
 {
@@ -21,6 +25,10 @@ namespace NetArchTest.Slices
         /// <summary>
         /// Selects types that have some dependencies on types from other slices.
         /// </summary>  
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         public SliceConditionList HaveDependenciesBetweenSlices()
         {
             return new SliceConditionList(sliceContext, new HaveDependenciesBetweenSlices(), should);
@@ -29,6 +37,10 @@ namespace NetArchTest.Slices
         /// <summary>
         /// Selects types that do not have dependencies on types from other slices.
         /// </summary>       
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
         public SliceConditionList NotHaveDependenciesBetweenSlices()
         {
             return new SliceConditionList(sliceContext, new HaveDependenciesBetweenSlices(), !should);

@@ -2,9 +2,15 @@
 {
     using System;
     using System.Collections.Generic;
+#if NET10_0_OR_GREATER
+    using System.Diagnostics.CodeAnalysis;
+#endif
     using System.Diagnostics;
     using System.Text;
     using Mono.Cecil;
+#if NET10_0_OR_GREATER
+    using NetArchTest.Rules;
+#endif
    
 
     /// <summary>
@@ -114,6 +120,12 @@
         /// </summary>
         /// <param name="fullName">Can be empty, but not null.</param>
         /// <param name="parseNames">if names should be parsed by mono parser</param>
+#if NET10_0_OR_GREATER
+        [UnconditionalSuppressMessage("Trim analysis", "IL2026",
+            Justification = "ParseTokensRequiringReflection is only invoked when parseNames=true; Tier 1 callers pass false.")]
+        [UnconditionalSuppressMessage("AOT analysis", "IL3050",
+            Justification = "ParseTokensRequiringReflection is only invoked when parseNames=true; Tier 1 callers pass false.")]
+#endif
         private void Add(string fullName, bool parseNames)
         {
             if (fullName == null)
@@ -122,7 +134,10 @@
             }
 
             var deepestNode = _root;
-            foreach (var token in TypeParser.Parse(fullName, parseNames))
+            var tokens = parseNames
+                ? ParseTokensRequiringReflection(fullName)
+                : new[] { fullName };
+            foreach (var token in tokens)
             {              
                 int subnameEndIndex = -1;
                 while (subnameEndIndex != token.Length)
@@ -138,6 +153,21 @@
                 deepestNode.Terminate(fullName);
                 TerminatedNodesCount++;
             }
+        }
+
+        /// <summary>
+        /// Extracted parse path that flows through <see cref="TypeParser"/>'s private reflection
+        /// into Mono.Cecil internals. Isolated into its own method so the trim analyzer attributes
+        /// it correctly, and so the <c>parseNames=false</c> branch in <see cref="Add"/> remains
+        /// trim-/AOT-clean (the analyzer can't follow the conditional otherwise).
+        /// </summary>
+#if NET10_0_OR_GREATER
+        [RequiresUnreferencedCode(NetArchTestAotMessages.DependencySearch)]
+        [RequiresDynamicCode(NetArchTestAotMessages.DependencySearch)]
+#endif
+        private static IEnumerable<string> ParseTokensRequiringReflection(string fullName)
+        {
+            return TypeParser.Parse(fullName, parseNames: true);
         }
 
         /// <summary> Count of terminated nodes in the tree. </summary>
