@@ -6,6 +6,7 @@ using BenchmarkDotNet.Jobs;
 using NetArchTest.Rules;
 
 [SimpleJob(RuntimeMoniker.Net80)]
+[SimpleJob(RuntimeMoniker.Net100)]
 [MemoryDiagnoser]
 public class DependencySearchBenchmarks
 {

@@ -311,8 +311,14 @@
                     int subnameStartIndex = subnameEndIndex + 1;
                     subnameEndIndex = GetSubnameEndIndex(token, subnameStartIndex);
 
+#if NET9_0_OR_GREATER
+                    // Inline span avoids Substring allocation and the NormalizeString check.
+                    // Not stored as a local — safe across yield boundaries (CS4007).
+                    if (!deepestNode.TryGetNode(token.AsSpan(subnameStartIndex, subnameEndIndex - subnameStartIndex), out deepestNode))
+#else
                     string name = token.Substring(subnameStartIndex, subnameEndIndex - subnameStartIndex);
                     if (!deepestNode.TryGetNode(name, out deepestNode))
+#endif
                     {
                         yield break;
                     }
